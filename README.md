@@ -1,10 +1,10 @@
-# The Infinite Ascent
+# Empathy Blaster
 
 A fast-paced browser-based game designed for company roadshow booths to demonstrate human-robot collaboration through engaging gameplay.
 
 ## Game Overview
 
-**The Infinite Ascent** is a 30-second rocket-themed shooter where players navigate a collaborative rocket, targeting "human innovation words" (+3 points) while avoiding "robotic barriers" (-2 points). The game speeds up in the final 7 seconds for increased excitement.
+**Empathy Blaster** is a 30-second rocket-themed shooter where players navigate a collaborative rocket, targeting "empathetic words" (+3 points) while avoiding "trigger words" (-2 points). The game speeds up in the final 7 seconds for increased excitement.
 
 ### Features
 - **30-second gameplay rounds** with progressive difficulty
@@ -13,7 +13,7 @@ A fast-paced browser-based game designed for company roadshow booths to demonstr
 - **Continuous laser shooting** with 0.5-second charge time
 - **Instant feedback** on hits with visual and audio cues
 - **Local leaderboard** with persistent storage
-- **Final analysis screen** showing human innovation vs robotic barriers with correct/incorrect feedback
+- **Final analysis screen** showing empathetic words vs trigger words with correct/incorrect feedback
 - **Responsive design** optimized for Chrome and Edge browsers
 
 ## How to Play
@@ -21,10 +21,10 @@ A fast-paced browser-based game designed for company roadshow booths to demonstr
 1. **Launch Game**: Click "🚀 Launch Game" from the intro screen
 2. **Navigate Rocket**: Touch or click to move your collaborative rocket
 3. **Target Wisely**:
-   - Green human innovation words: +3 points
-   - Red robotic barriers: -2 points
-4. **Reach New Heights**: Survive 30 seconds as the ascent gets faster in the final 7 seconds!
-5. **Enter Score**: After the ascent, enter your name/team name
+   - Green empathetic words: +3 points
+   - Red trigger words: -2 points
+4. **Blast Through**: Survive 30 seconds as the challenge intensifies in the final 7 seconds!
+5. **Enter Score**: After the game, enter your name/team name
 6. **Analyze**: Review the final screen to see your collaborative performance
 
 ## Technical Implementation
@@ -33,7 +33,7 @@ A fast-paced browser-based game designed for company roadshow booths to demonstr
 - `index.html` - Main HTML structure with all game screens
 - `styles.css` - CSS styling with Deep Carmine Pink (#FF3333) theme and Open Sans font
 - `game.js` - Main game logic and mechanics
-- `words.js` - Word bank with human innovation and robotic barrier words
+- `words.js` - Word bank with empathetic and trigger words
 
 ### Key Mechanics
 - **Word Spawning**: 4-5 words maximum on screen, respawning as they disappear
@@ -71,7 +71,7 @@ Replace the audio element sources in `index.html`:
 ```
 
 ### Modifying Word Bank
-Edit `words.js` to add or modify empathy and trigger words:
+Edit `words.js` to add or modify empathetic and trigger words:
 ```javascript
 const WORD_BANK = {
     empathy: ["new", "words", "here"],
@@ -92,7 +92,7 @@ Update the CSS custom properties in `styles.css`:
 ## Game Flow
 
 1. **Intro Screen** → Instructions and game launch
-2. **Gameplay** → 30 seconds of shooting words
+2. **Gameplay** → 30 seconds of blasting words
 3. **Game End** → Score display and name entry
 4. **Leaderboard** → Top 10 scores with rank
 5. **Feedback Screen** → Learning experience with word buckets

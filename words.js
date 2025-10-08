@@ -1,8 +1,8 @@
-// Word Bank for The Infinite Ascent
-// Human Innovation words (+3 points) and Robotic Barriers (-2 points)
+// Word Bank for Empathy Blaster
+// Empathetic words (+3 points) and Trigger words (-2 points)
 
 const WORD_BANK = {
-    human: [
+    empathy: [
         "Choices",
         "Update",
         "Organize",
@@ -22,7 +22,7 @@ const WORD_BANK = {
         "Prefer / Preference",
         "The best way"
     ],
-    robot: [
+    trigger: [
         "Negative",
         "Unfortunately",
         "Process",
@@ -47,8 +47,8 @@ const WORD_BANK = {
 
 // Function to get random words for gameplay
 function getRandomWords(count = 5) {
-    const humanWords = [...WORD_BANK.human];
-    const robotWords = [...WORD_BANK.robot];
+    const empathyWords = [...WORD_BANK.empathy];
+    const triggerWords = [...WORD_BANK.trigger];
     const allWords = [];
 
     // Shuffle arrays
@@ -60,25 +60,25 @@ function getRandomWords(count = 5) {
         return array;
     };
 
-    const shuffledHuman = shuffleArray(humanWords);
-    const shuffledRobot = shuffleArray(robotWords);
+    const shuffledEmpathy = shuffleArray(empathyWords);
+    const shuffledTrigger = shuffleArray(triggerWords);
 
-    // Create balanced mix of human and robot words
-    const humanCount = Math.ceil(count / 2);
-    const robotCount = count - humanCount;
+    // Create balanced mix of empathy and trigger words
+    const empathyCount = Math.ceil(count / 2);
+    const triggerCount = count - empathyCount;
 
-    for (let i = 0; i < humanCount && i < shuffledHuman.length; i++) {
+    for (let i = 0; i < empathyCount && i < shuffledEmpathy.length; i++) {
         allWords.push({
-            text: shuffledHuman[i],
-            type: 'human',
+            text: shuffledEmpathy[i],
+            type: 'empathy',
             points: 3
         });
     }
 
-    for (let i = 0; i < robotCount && i < shuffledRobot.length; i++) {
+    for (let i = 0; i < triggerCount && i < shuffledTrigger.length; i++) {
         allWords.push({
-            text: shuffledRobot[i],
-            type: 'robot',
+            text: shuffledTrigger[i],
+            type: 'trigger',
             points: -2
         });
     }

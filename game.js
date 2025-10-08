@@ -1,4 +1,4 @@
-// The Infinite Ascent Game Logic
+// Empathy Blaster Game Logic
 
 class InfiniteAscent {
     constructor() {
@@ -49,8 +49,8 @@ class InfiniteAscent {
 
         // Lists
         this.leaderboardTable = document.getElementById('leaderboard-table');
-        this.humanWordsList = document.getElementById('human-words-list');
-        this.robotWordsList = document.getElementById('robot-words-list');
+        this.empathyWordsList = document.getElementById('human-words-list');
+        this.triggerWordsList = document.getElementById('robot-words-list');
     }
 
     initializeGameplayElements() {
@@ -594,7 +594,7 @@ class InfiniteAscent {
         console.log('After hit - word position:', wordElement.style.top, 'animation state:', wordElement.style.animationPlayState, 'classes:', wordElement.className);
 
         // Play appropriate sound
-        this.playSound(type === 'human' ? 'hit-positive' : 'hit-negative');
+        this.playSound(type === 'empathy' ? 'hit-positive' : 'hit-negative');
 
         if (newHealth <= 0) {
             // Stop the downward animation and keep word in place
@@ -607,7 +607,7 @@ class InfiniteAscent {
                 text: wordElement.textContent,
                 type: type,
                 points: points,
-                correct: (type === 'human' && points > 0) || (type === 'robot' && points < 0)
+                correct: (type === 'empathy' && points > 0) || (type === 'trigger' && points < 0)
             });
 
             // Remove word after explosion animation and free up column
@@ -685,15 +685,18 @@ class InfiniteAscent {
         const centerX = rect.left + rect.width / 2;
         const centerY = rect.top + rect.height / 2;
 
-        if (wordElement.dataset.type === 'robot') {
-            // Only warning signs for robot words (negative reinforcement)
+        if (wordElement.dataset.type === 'trigger') {
+            // Warning signs and -2 symbol for trigger words (negative reinforcement)
             this.createWarningExplosion(centerX, centerY);
+            this.createScoreSymbol(centerX, centerY - 40, '-2', 'negative'); // Position above warning
         } else {
-            // Normal particles for human words
+            // Normal particles for empathy words
             const particleCount = 200;
             for (let i = 0; i < particleCount; i++) {
                 this.createExplosionParticle(centerX, centerY, wordElement.dataset.type);
             }
+            // Add +3 symbol for empathy words
+            this.createScoreSymbol(centerX, centerY, '+3', 'positive');
         }
 
         // Hide the original word immediately
@@ -739,6 +742,36 @@ class InfiniteAscent {
                 particle.parentNode.removeChild(particle);
             }
         }, 850); // Longer animation time
+    }
+
+    createScoreSymbol(centerX, centerY, symbol, type) {
+        const scoreElement = document.createElement('div');
+        scoreElement.className = `score-symbol ${type}`;
+        scoreElement.textContent = symbol;
+
+        // Position at explosion center
+        scoreElement.style.left = `${centerX - 25}px`;
+        scoreElement.style.top = `${centerY - 25}px`;
+        scoreElement.style.opacity = '1';
+        scoreElement.style.transform = 'scale(0.5) translateY(0)';
+
+        this.wordsContainer.appendChild(scoreElement);
+
+        // Force reflow
+        scoreElement.offsetHeight;
+
+        // Animate: scale up, move up slightly, and fade out
+        requestAnimationFrame(() => {
+            scoreElement.style.transform = 'scale(1.5) translateY(-30px)';
+            scoreElement.style.opacity = '0';
+        });
+
+        // Remove after animation
+        setTimeout(() => {
+            if (scoreElement.parentNode) {
+                scoreElement.parentNode.removeChild(scoreElement);
+            }
+        }, 1000);
     }
 
     createWarningExplosion(centerX, centerY) {
@@ -838,28 +871,28 @@ class InfiniteAscent {
         this.showScreen(this.feedbackScreen);
 
         // Clear previous content
-        this.humanWordsList.innerHTML = '';
-        this.robotWordsList.innerHTML = '';
+        this.empathyWordsList.innerHTML = '';
+        this.triggerWordsList.innerHTML = '';
 
         // Combine hit and missed words
         const allWords = [...this.hitWords, ...this.missedWords];
 
         // Separate by type and show results
-        const humanWords = allWords.filter(word => word.type === 'human');
-        const robotWords = allWords.filter(word => word.type === 'robot');
+        const empathyWords = allWords.filter(word => word.type === 'empathy');
+        const triggerWords = allWords.filter(word => word.type === 'trigger');
 
-        humanWords.forEach(word => {
+        empathyWords.forEach(word => {
             const wordElement = document.createElement('div');
             wordElement.className = `feedback-word ${word.correct ? 'correct' : 'incorrect'}`;
             wordElement.textContent = word.text;
-            this.humanWordsList.appendChild(wordElement);
+            this.empathyWordsList.appendChild(wordElement);
         });
 
-        robotWords.forEach(word => {
+        triggerWords.forEach(word => {
             const wordElement = document.createElement('div');
             wordElement.className = `feedback-word ${word.correct ? 'correct' : 'incorrect'}`;
             wordElement.textContent = word.text;
-            this.robotWordsList.appendChild(wordElement);
+            this.triggerWordsList.appendChild(wordElement);
         });
     }
 

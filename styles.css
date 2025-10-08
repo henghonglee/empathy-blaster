@@ -1,4 +1,4 @@
-/* The Infinite Ascent - Game Styles */
+/* Empathy Blaster - Game Styles */
 
 :root {
     --deep-carmine-pink: #FF3333;
@@ -48,6 +48,13 @@ body {
     display: flex !important;
     visibility: visible !important;
     opacity: 1 !important;
+}
+
+#leaderboard-screen .content {
+    max-height: 90vh;
+    overflow-y: auto;
+    justify-content: flex-start;
+    padding: 2rem 1rem;
 }
 
 .content {
@@ -131,7 +138,7 @@ body {
     text-align: center;
     font-size: 1.2rem;
     line-height: 1.6;
-    margin-bottom: 3rem;
+    margin: 0 auto 3rem auto;
     max-width: 600px;
     background: transparent;
     padding: 1rem;
@@ -385,17 +392,37 @@ body {
     transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
-.explosion-particle.human {
+.explosion-particle.empathy {
     background: linear-gradient(45deg, var(--success-green), var(--white));
     box-shadow: 0 0 15px var(--success-green), 0 0 25px rgba(0, 255, 0, 0.6);
 }
 
-.explosion-particle.robot {
+.explosion-particle.trigger {
     background: linear-gradient(45deg, var(--error-red), var(--white));
     box-shadow: 0 0 15px var(--error-red), 0 0 25px rgba(255, 0, 0, 0.6);
 }
 
-/* Warning symbols for robot word explosions */
+/* Score symbols for explosions */
+.score-symbol {
+    position: absolute;
+    font-size: 36px;
+    font-weight: bold;
+    pointer-events: none;
+    z-index: 50;
+    transition: all 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.score-symbol.positive {
+    color: var(--success-green);
+    text-shadow: 0 0 15px var(--success-green), 0 0 25px rgba(0, 255, 0, 0.8);
+}
+
+.score-symbol.negative {
+    color: var(--error-red);
+    text-shadow: 0 0 15px var(--error-red), 0 0 25px rgba(255, 0, 0, 0.8);
+}
+
+/* Warning symbols for trigger word explosions */
 .warning-symbol {
     position: absolute;
     font-size: 20px;
@@ -529,7 +556,6 @@ body {
     border-radius: 10px;
     border: 2px solid var(--deep-carmine-pink);
     padding: 1rem;
-    max-width: 600px;
     width: 100%;
 }
 
@@ -701,7 +727,7 @@ body {
     .instructions {
         font-size: 1rem;
         padding: 1.5rem;
-        margin-bottom: 2rem;
+        margin: 0 auto 2rem auto;
     }
 
     .word-buckets {
