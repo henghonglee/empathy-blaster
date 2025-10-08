@@ -7,13 +7,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <style>
-        /* Fallback styles in case CSS doesn't load */
-        body { font-family: Arial, sans-serif; background: black; color: white; }
-        .content { background: white; color: black; padding: 20px; margin: 20px; border: 2px solid red; }
-        .game-title { color: black !important; background: yellow !important; padding: 10px !important; border: 2px solid red !important; }
-    </style>
-    <link rel="stylesheet" href="styles.css">
+            <style>
+            /* Fallback styles in case CSS doesn't load */
+            body { font-family: Arial, sans-serif; background: black; color: white; }
+            .content { background: black; color: white; padding: 20px; margin: 20px; border: 2px solid red; }
+            .game-title { color: white !important; background: transparent !important; padding: 10px !important; border: none !important; }
+        </style>    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <!-- Intro Screen -->
@@ -84,20 +83,24 @@
         <div class="stars-background"></div>
         <div class="content">
             <h2 class="feedback-title">Ascent Analysis</h2>
-            <div class="word-buckets">
-                <div class="bucket human-bucket">
-                    <h3>Human Innovation</h3>
-                    <div class="words-list" id="human-words-list"></div>
+            <div class="feedback-layout">
+                <div class="word-buckets">
+                    <div class="bucket human-bucket">
+                        <h3>Human Innovation</h3>
+                        <div class="words-list" id="human-words-list"></div>
+                    </div>
+                    <div class="bucket robot-bucket">
+                        <h3>Robotic Barriers</h3>
+                        <div class="words-list" id="robot-words-list"></div>
+                    </div>
                 </div>
-                <div class="bucket robot-bucket">
-                    <h3>Robotic Barriers</h3>
-                    <div class="words-list" id="robot-words-list"></div>
+                <div class="sidebar-content">
+                    <div class="learning-message">
+                        <p>Ask the booth manager for clarification about any words you weren't sure about!</p>
+                    </div>
+                    <button id="back-to-leaderboard-btn" class="back-btn">View Leaderboard</button>
                 </div>
             </div>
-            <div class="learning-message">
-                <p>Ask the booth manager for clarification about any words you weren't sure about!</p>
-            </div>
-            <button id="back-to-leaderboard-btn" class="back-btn">View Leaderboard</button>
         </div>
     </div>
 
