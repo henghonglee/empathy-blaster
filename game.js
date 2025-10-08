@@ -15,6 +15,7 @@ class InfiniteAscent {
         this.missedWords = [];
         this.occupiedColumns = new Set(); // Track which columns have words or bullets
         this.numColumns = 8; // Divide screen into 8 vertical columns
+        this.spawnTimer = 1.3; // Spawn 1-2 words every 1.3 seconds
 
         this.initializeElements();
         this.bindEvents();
@@ -155,10 +156,11 @@ class InfiniteAscent {
         this.bullets = [];
             this.hitWords = [];
             this.missedWords = [];
-            this.shooting = false; // Reset shooting state
-            this.lastShotTime = 0;
-            this.shootInterval = 150; // milliseconds between shots - faster firing
-            this.occupiedColumns.clear(); // Reset column occupancy
+        this.shooting = false; // Reset shooting state
+        this.lastShotTime = 0;
+        this.shootInterval = 150; // milliseconds between shots - faster firing
+        this.occupiedColumns.clear(); // Reset column occupancy
+        this.spawnTimer = 1.3; // Reset spawn timer
 
         // Generate words for this game
         this.gameWords = getRandomWords(20); // Generate more words than needed
@@ -180,43 +182,40 @@ class InfiniteAscent {
         // Initialize bullet system
         this.startBackgroundMusic();
         this.startGameLoop();
-        this.spawnWords();
-    }
-
-    startGameLoop() {
-        this.gameInterval = setInterval(() => {
-            this.timer -= 0.1;
-            this.updateTimer();
-
-            if (this.timer <= 0) {
-                this.endGame();
-            }
-
-            // Speed up spawning in last 7 seconds
-            if (this.timer <= 7) {
-                this.spawnWords(true); // Faster spawning
-            } else {
-                this.spawnWords(false); // Normal spawning
-            }
-        }, 100);
     }
 
     spawnWords(fastMode = false) {
-        const maxWords = 5; // 4-5 words on screen
+        const maxWords = 10; // Allow more words on screen for testing
         const currentWords = this.wordElements.filter(el => !el.classList.contains('hit')).length;
 
         if (currentWords >= maxWords) return;
 
-        const wordsToSpawn = maxWords - currentWords;
-        for (let i = 0; i < wordsToSpawn; i++) {
-            if (this.gameWords.length === 0) break;
+        // Spawn 1 or 2 words randomly, each on different horizontal planes
+        const wordsToSpawn = Math.random() < 0.5 ? 1 : 2;
+        const verticalOffsets = [-50, 0, 50]; // Different starting heights for horizontal planes
 
-            const wordData = this.gameWords.shift();
-            this.createWordElement(wordData);
+        for (let i = 0; i < wordsToSpawn; i++) {
+            // Get words that are not currently on screen
+            const wordsOnScreen = this.wordElements
+                .filter(el => !el.classList.contains('hit') && !el.classList.contains('destroyed'))
+                .map(el => el.textContent);
+
+            const availableWords = this.gameWords.filter(wordData =>
+                !wordsOnScreen.includes(wordData.text)
+            );
+
+            // If no words are available (all are on screen), don't spawn this word
+            if (availableWords.length === 0) continue;
+
+            // Get a random word from available words
+            const randomIndex = Math.floor(Math.random() * availableWords.length);
+            const wordData = availableWords[randomIndex];
+            const verticalOffset = verticalOffsets[i % verticalOffsets.length];
+            this.createWordElement(wordData, verticalOffset);
         }
     }
 
-    createWordElement(wordData) {
+    createWordElement(wordData, verticalOffset = -50) {
         const wordElement = document.createElement('div');
         wordElement.className = `word ${wordData.type}`;
         wordElement.textContent = wordData.text;
@@ -289,7 +288,7 @@ class InfiniteAscent {
             x = Math.max(50, Math.min(columnCenter - wordWidth / 2, window.innerWidth - wordWidth - 50));
 
             // Check if this position overlaps with existing words
-            if (!this.checkWordOverlap(x, -50, wordWidth, wordHeight)) {
+            if (!this.checkWordOverlap(x, verticalOffset, wordWidth, wordHeight)) {
                 positionFound = true;
                 break;
             }
@@ -304,7 +303,7 @@ class InfiniteAscent {
                     const columnCenter = (adjColumn + 0.5) * columnWidth;
                     x = Math.max(50, Math.min(columnCenter - wordWidth / 2, window.innerWidth - wordWidth - 50));
 
-                    if (!this.checkWordOverlap(x, -50, wordWidth, wordHeight)) {
+                    if (!this.checkWordOverlap(x, verticalOffset, wordWidth, wordHeight)) {
                         columnIndex = adjColumn;
                         positionFound = true;
                         break;
@@ -320,6 +319,7 @@ class InfiniteAscent {
         }
 
         wordElement.style.left = `${x}px`;
+        wordElement.style.top = `${verticalOffset}px`;
         wordElement.dataset.columnIndex = columnIndex;
 
         // Mark column as occupied
@@ -381,12 +381,11 @@ class InfiniteAscent {
             if (this.timer <= 0) {
                 this.endGame();
             }
-
-            // Speed up spawning in last 7 seconds
-            if (this.timer <= 7) {
-                this.spawnWords(true); // Faster spawning
-            } else {
-                this.spawnWords(false); // Normal spawning
+            // Deterministic spawning: 1-2 words every 1.3 seconds
+            this.spawnTimer -= 0.1; // Decrement by game loop interval (0.1 seconds)
+            if (this.spawnTimer <= 0) {
+                this.spawnWords();
+                this.spawnTimer = 1.5; // Reset timer for next spawn
             }
 
             // Shoot bullets only when mouse is held down
@@ -580,10 +579,11 @@ class InfiniteAscent {
         const newHealth = currentHealth - 1;
         wordElement.dataset.health = newHealth;
 
-        // Calculate points for this hit (full points for first hit, reduced for subsequent)
-        const hitPoints = Math.max(1, Math.ceil(points * (newHealth + 1) / maxHealth));
-        this.score += hitPoints;
-        this.updateScore();
+        // Only award points when word is completely destroyed
+        if (newHealth <= 0) {
+            this.score += points;
+            this.updateScore();
+        }
 
         // Update visual damage effect
         this.updateWordDamage(wordElement, newHealth, maxHealth);
