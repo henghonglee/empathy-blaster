@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Infinite Ascent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Fallback styles in case CSS doesn't load */
+        body { font-family: Arial, sans-serif; background: black; color: white; }
+        .content { background: white; color: black; padding: 20px; margin: 20px; border: 2px solid red; }
+        .game-title { color: black !important; background: yellow !important; padding: 10px !important; border: 2px solid red !important; }
+    </style>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Intro Screen -->
+    <div id="intro-screen" class="screen active">
+        <div class="stars-background"></div>
+        <div class="content">
+            <h1 class="game-title">The Infinite Ascent</h1>
+            <div class="instructions">
+                <p>Navigate your collaborative rocket through the ascent</p>
+                <p>Target human innovation words <span class="positive">(+3 points)</span></p>
+                <p>Avoid robotic barriers <span class="negative">(-2 points)</span></p>
+                <p>Balance human brilliance with technological precision!</p>
+                <p class="timer-info">30 seconds to reach new heights.</p>
+            </div>
+            <button id="start-game-btn" class="launch-btn">🚀 Launch Game</button>
+            <button id="view-leaderboard-btn" class="secondary-btn">View Leaderboard</button>
+        </div>
+    </div>
+
+    <!-- Gameplay Screen -->
+    <div id="gameplay-screen" class="screen">
+        <div class="stars-background moving"></div>
+        <div class="game-ui">
+            <div class="timer" id="timer">30</div>
+            <div class="score" id="score">0</div>
+        </div>
+        <div class="spaceship" id="spaceship">
+            <div class="spaceship-body"></div>
+        </div>
+        <div class="words-container" id="words-container"></div>
+    </div>
+
+    <!-- Game End Screen -->
+    <div id="game-end-screen" class="screen">
+        <div class="stars-background"></div>
+        <div class="content">
+            <h2 class="mission-complete">Ascent Achieved!</h2>
+            <div class="final-score" id="final-score">Your Score: 0</div>
+            <div class="final-rank" id="final-rank">Your Rank: #1</div>
+
+            <div class="name-entry">
+                <label for="player-name">Enter your Name / Team Name:</label>
+                <input type="text" id="player-name" placeholder="Name/Team Name" maxlength="50">
+                <button id="submit-score-btn" class="submit-btn">Submit Score</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaderboard Screen -->
+    <div id="leaderboard-screen" class="screen">
+        <div class="stars-background moving"></div>
+        <div class="content">
+            <h2 class="leaderboard-title">Top Ascent Pioneers</h2>
+            <div class="leaderboard-table" id="leaderboard-table">
+                <!-- Leaderboard entries will be populated here -->
+            </div>
+            <div class="prize-info">
+                <p>To claim your prize, tell the booth manager:</p>
+                <p class="prize-phrase">"We ascend together"</p>
+            </div>
+            <button id="back-to-intro-btn" class="back-btn">Back to Game</button>
+            <button id="reset-leaderboard-btn" class="reset-btn">Reset Leaderboard (Staff Only)</button>
+        </div>
+    </div>
+
+    <!-- Final Feedback Screen -->
+    <div id="feedback-screen" class="screen">
+        <div class="stars-background"></div>
+        <div class="content">
+            <h2 class="feedback-title">Ascent Analysis</h2>
+            <div class="word-buckets">
+                <div class="bucket human-bucket">
+                    <h3>Human Innovation</h3>
+                    <div class="words-list" id="human-words-list"></div>
+                </div>
+                <div class="bucket robot-bucket">
+                    <h3>Robotic Barriers</h3>
+                    <div class="words-list" id="robot-words-list"></div>
+                </div>
+            </div>
+            <div class="learning-message">
+                <p>Ask the booth manager for clarification about any words you weren't sure about!</p>
+            </div>
+            <button id="back-to-leaderboard-btn" class="back-btn">View Leaderboard</button>
+        </div>
+    </div>
+
+    <!-- Audio elements -->
+    <audio id="background-music" loop preload="auto"></audio>
+    <audio id="laser-sound" preload="auto"></audio>
+    <audio id="hit-positive-sound" preload="auto"></audio>
+    <audio id="hit-negative-sound" preload="auto"></audio>
+    <audio id="mission-complete-sound" preload="auto"></audio>
+
+    <script src="words.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
