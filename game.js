@@ -79,15 +79,33 @@ class InfiniteAscent {
         this.backToLeaderboardBtn.addEventListener('click', () => this.showLeaderboard());
         this.resetLeaderboardBtn.addEventListener('click', () => this.resetLeaderboard());
 
-        // Touch/click events for ship movement
-        this.gameplayScreen.addEventListener('mousedown', (e) => this.moveShip(e));
+        // Touch/click events for ship movement and shooting
+        this.gameplayScreen.addEventListener('mousedown', (e) => {
+            this.shooting = true;
+            this.moveShip(e);
+        });
+        this.gameplayScreen.addEventListener('mouseup', (e) => {
+            this.shooting = false;
+        });
+        this.gameplayScreen.addEventListener('mousemove', (e) => {
+            if (this.shooting) {
+                this.moveShip(e);
+            }
+        });
         this.gameplayScreen.addEventListener('touchstart', (e) => {
             e.preventDefault();
+            this.shooting = true;
             this.moveShip(e.touches[0]);
+        });
+        this.gameplayScreen.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            this.shooting = false;
         });
         this.gameplayScreen.addEventListener('touchmove', (e) => {
             e.preventDefault();
-            this.moveShip(e.touches[0]);
+            if (this.shooting) {
+                this.moveShip(e.touches[0]);
+            }
         });
 
         // Input events
@@ -137,6 +155,7 @@ class InfiniteAscent {
         this.bullets = [];
             this.hitWords = [];
             this.missedWords = [];
+            this.shooting = false; // Reset shooting state
             this.lastShotTime = 0;
             this.shootInterval = 150; // milliseconds between shots - faster firing
             this.occupiedColumns.clear(); // Reset column occupancy
@@ -370,8 +389,10 @@ class InfiniteAscent {
                 this.spawnWords(false); // Normal spawning
             }
 
-            // Auto-shoot bullets
-            this.shootBullet();
+            // Shoot bullets only when mouse is held down
+            if (this.shooting) {
+                this.shootBullet();
+            }
 
             // Move and check bullet collisions
             this.updateBullets();
@@ -664,10 +685,15 @@ class InfiniteAscent {
         const centerX = rect.left + rect.width / 2;
         const centerY = rect.top + rect.height / 2;
 
-        // Create explosion particles
-        const particleCount = 12;
-        for (let i = 0; i < particleCount; i++) {
-            this.createExplosionParticle(centerX, centerY, wordElement.dataset.type);
+        if (wordElement.dataset.type === 'robot') {
+            // Only warning signs for robot words (negative reinforcement)
+            this.createWarningExplosion(centerX, centerY);
+        } else {
+            // Normal particles for human words
+            const particleCount = 200;
+            for (let i = 0; i < particleCount; i++) {
+                this.createExplosionParticle(centerX, centerY, wordElement.dataset.type);
+            }
         }
 
         // Hide the original word immediately
@@ -680,28 +706,31 @@ class InfiniteAscent {
         const particle = document.createElement('div');
         particle.className = `explosion-particle ${wordType}`;
 
-        // Random direction and distance
+        // Random direction and distance - more dramatic spread
         const angle = (Math.PI * 2 * Math.random());
-        const distance = 50 + Math.random() * 100;
+        const distance = 80 + Math.random() * 150; // Larger explosion radius
         const targetX = centerX + Math.cos(angle) * distance;
         const targetY = centerY + Math.sin(angle) * distance;
 
         // Position particle at explosion center with transition properties
-        particle.style.left = `${centerX - 3}px`; // 3px is half particle size
-        particle.style.top = `${centerY - 3}px`;
-        particle.style.transition = 'all 0.6s ease-out';
+        particle.style.left = `${centerX - 15}px`; // 5px is half particle size (larger particles)
+        particle.style.top = `${centerY - 15}px`;
+        particle.style.transition = 'all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94)'; // More dramatic easing
         particle.style.opacity = '1';
+        particle.style.transform = 'scale(1.5)'; // Start larger
 
         this.wordsContainer.appendChild(particle);
 
         // Force reflow to ensure initial styles are applied
         particle.offsetHeight;
 
-        // Animate particle outward
+        // Animate particle outward with rotation and scaling
         requestAnimationFrame(() => {
-            particle.style.left = `${targetX - 3}px`;
-            particle.style.top = `${targetY - 3}px`;
+            const rotation = Math.random() * 360;
+            particle.style.left = `${targetX - 5}px`;
+            particle.style.top = `${targetY - 5}px`;
             particle.style.opacity = '0';
+            particle.style.transform = `scale(0.3) rotate(${rotation}deg)`; // End smaller with rotation
         });
 
         // Remove particle after animation
@@ -709,7 +738,36 @@ class InfiniteAscent {
             if (particle.parentNode) {
                 particle.parentNode.removeChild(particle);
             }
-        }, 650);
+        }, 850); // Longer animation time
+    }
+
+    createWarningExplosion(centerX, centerY) {
+        // Create central warning flash only
+        const centralWarning = document.createElement('div');
+        centralWarning.className = 'central-warning';
+        centralWarning.textContent = '⚠';
+        centralWarning.style.left = `${centerX - 25}px`;
+        centralWarning.style.top = `${centerY - 25}px`;
+        centralWarning.style.opacity = '1';
+        centralWarning.style.transform = 'scale(0.1)';
+
+        this.wordsContainer.appendChild(centralWarning);
+
+        // Force reflow
+        centralWarning.offsetHeight;
+
+        // Animate central warning (scale up only, no rotation)
+        requestAnimationFrame(() => {
+            centralWarning.style.transform = 'scale(2)';
+            centralWarning.style.opacity = '0';
+        });
+
+        // Remove central warning
+        setTimeout(() => {
+            if (centralWarning.parentNode) {
+                centralWarning.parentNode.removeChild(centralWarning);
+            }
+        }, 1000);
     }
 
     showHitEffect(wordElement, type) {
